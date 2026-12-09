@@ -13,7 +13,7 @@ The eye never has to search. The last thing it holds in shot A is the first thin
 ## Ten rules
 1. Chain first. Choose 3-7 shots that share one thing (wheels, backs of heads, lamps) before any effect.
 2. One carrier per cut, named in the plan. In 8 furys edits counted by hand: whip 59, shape match 57, black hinge 56, luma reveal 40, light carry 27, flash 25.
-3. Light before picture. B starts as highlights, then mids, then colour, over 4-6 frames.
+3. Light before picture. B starts as highlights, then mids, then colour, over 4-6 frames. For a panel or any new element, put a 1-frame light layer (Invert on luminance plus a glow) exactly 1 frame before the incoming clip, so it ends on the clip's first frame. Change it each time. At 50-60 fps make it 2 frames.
 4. Dark is the glue. Median luma 10-30 of 255, with strong lights.
 5. Ramp: slow middle, fast ends. Out 2-4 f, in 4-6 f (1, .48, .34, .23, .19, .14). Peak on the cut.
 6. Dirty edges, clean middle. 1-3 odd frames per edge, all different, about 70 % of the shot clean.
@@ -35,6 +35,11 @@ The eye never has to search. The last thing it holds in shot A is the first thin
 
 ## Remaking a reference
 Same size and fps. Place cuts by frame number, put the speed peak on its fastest frame, then match luma per frame. `flow_sync.py` scores luma, level, speed and cut timing: a file against itself is 100, one frame late about 50. It knows nothing about picture content, colour, type or sound. With other clips, say that plainly.
+
+## Played transitions
+- A transition you watch happen (ripple wipe, luma-dissolve hinge, a bell-shaped slide on a parent null) needs the two clips to overlap: B starts before A ends. Plain hard cuts stay on the null rig with no overlap. In the plan, give the join `play` and `overlap` (frames).
+- A slide enters from the side opposite the motion: if the subject moves right, the new shot comes in from the left. `flowplan.py` checks both when `play`, `dir` and `motion` are set.
+- These two rules come from the vickysdraft tutorial "How to make Flow edits | After Effects".
 
 ## Care
 - More than 3 full-frame flashes in a second can harm people with photosensitive epilepsy. Full-frame red flashes are a known extra risk; thin them out.

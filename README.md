@@ -27,7 +27,7 @@ Then in Claude Code: `/flow-editing`, or say "make a flow edit from these clips"
 | `SKILL.md` | the method: ten rules and the steps |
 | `references/RECIPES.md` | 14 ways to carry a cut, with frame counts |
 | `references/LOOKS.md` | four looks with measured numbers |
-| `scripts/flowplan.py` | prints the shot table and checks the plan (repeated transitions, missing rests, flashes per second) |
+| `scripts/flowplan.py` | prints the shot table and checks the plan (repeated transitions, missing rests, flashes per second, overlap for played transitions, slide side, 1-frame light layers) |
 | `scripts/flow_render.py` | renders the picture from a JSON plan and your clips |
 | `scripts/flow_measure.py` | measures any edit: cuts, ramps, light, cuts against sound |
 | `scripts/flow_sync.py` | scores a remake against a reference, 0 to 100 |

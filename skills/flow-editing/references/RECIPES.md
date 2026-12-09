@@ -20,14 +20,23 @@ Frames are at 20-24 fps. MEASURED/SEEN = taken from real edits; values marked (t
 | flash | A blooms 2-3 f, 1 f of the grade's own white, B over-exposed and falling back 3-4 f | 2 / 3-4 | DUNE 499-503, IZXA all |
 | slit | 1-2 f: thin horizontal strips shifted (Displacement Map from stretched Fractal Noise), or Minimax Max, Just Horizontal/Vertical, 60-260 (t) keyed 0, peak, 0 | 1-2 | Wicked 71, 142, DUNE 705 |
 | cover | Push into a head, hand, train or dark object until it fills the frame, cut inside the dark, B continues the push | 2-3 / 2-3 | Wicked 102-106, 115-117, DUNE 33.7 s |
-| tiles / panel | 2-5 panels arrive one per sub-beat, one becomes the next full shot | 2 f each | DUNE 183-206, 434-472 |
+| tiles / panel | 2-5 panels arrive one per sub-beat, one becomes the next full shot. Each panel gets a 1 f light layer (Invert on luminance + glow, radius different each time) exactly 1 f before it starts (t) | 2 f each | DUNE 183-206, 434-472 |
 | hue | Last 5 f of A and first 5 f of B tinted to one hue, tint lifts | 3-5 / 4-6 | erenvisu 380-384, Tonaru 492-500 |
 | dissolve | Mirrored or time-shifted copy of the SAME shot, 3-5 f | 4 | Wicked 44-47 |
 | strobe | picture, black, picture, black, next; 1 f each | 4-6 | osMh 90-96, Nights Like This 363-371 |
 | jump | Same person, new pose, covered by 1-2 f hot or negative | 1-2 | POP OUT 372-375 |
 | still | Nothing. Hard cut on a sound; the composition carries | 0 | Moscow 261-507 |
 
-## Streaks made from the footage's own lights
+## Played transitions (overlap needed)
+B starts before A ends; frames are at 24 fps, (t) = tutorial values.
+| Move | Build | overlap |
+|---|---|---|
+| bell slide | Both clips parented to one null; position and scale keyed so the speed graph is a bell peaking on the beat; motion blur on (t) | about 12 f each side of the peak, shorter in a flow edit |
+| luma hinge | Luma dissolve 0 to about 90 and back, peak on the cut, B comes out of black | 3 up / 6 down |
+| ripple wipe | Image wipe of B with itself as the gradient, a ripple ring across the seam, a shake hump peaking on the cut (t) | 8-15 f, big moments only |
+| side slide | B shifted in from the side opposite the motion, blurred along the move, settles on the match (t) | 6-12 f |
+
+
 Duplicate the shot. Top copy: Extract/Levels above about 70 % luma. Move it 2-3 times the arrival move. Echo (Maximum, 12-20 echoes) or S_BlurMotion along the path. Screen over the base. A low sample count gives the stepped comb, which furys keeps. Curved streaks = the same with roll.
 
 ## Treatment frames (1 f each, never twice in a row)

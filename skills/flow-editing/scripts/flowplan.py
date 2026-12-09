@@ -5,12 +5,16 @@ plan.json: {"fps": 24, "look": "furys-chain|furys-still|izxa-light|anime-package
  "beats": [0, 13, ...] (frames, optional), "end": 480,
  "shots": [{"id":"S01","f":0,"block":"A","carrier":"whip","eye":"red tail light, right third","out":3,"in":5,"why":"...", "sfx":""}],
  "treat": [{"f":51,"kind":"black","n":1}]}
+Optional per join: "play": "slide|bell|hinge|ripple" (a transition you watch happen), "overlap": frames B starts before A ends,
+ "dir": side the new shot enters from (left|right|top|bottom), "motion": where the subject moves (left|right|up|down).
+treat kind "light" = the 1 f light layer before a panel or clip; it has to end exactly on that shot's first frame.
 f = first frame of the shot. carrier/eye/out/in describe the join INTO this shot (the first shot needs none).
 out = frames leaving the previous shot, in = frames settling. Carriers: see CARRIERS. Exit 1 on any FAIL."""
 import json, sys, statistics as st
 CARRIERS = {"whip","match","black","reveal","light","flash","slit","cover","tiles","still","dissolve","hue","strobe","jump","panel"}
 STILL = {"still","jump"}
 BAN = {"bulge","fisheye"}
+OPP = {"right": "left", "left": "right", "up": "bottom", "down": "top"}
 FLASHY = {"white","black","negative","threshold","solid","strobe","invert"}
 def check(p):
     fps, look, S = p["fps"], p.get("look",""), sorted(p["shots"], key=lambda s: s["f"]); out = []
@@ -28,6 +32,8 @@ def check(p):
         if i and o > i and c in ("whip","cover","match","slit"): F("WARN", s, "leaves slower than it lands (out %d > in %d)" % (o, i))
         if "whoosh" in s.get("sfx","").lower() and p.get("no_whoosh"): F("FAIL", s, "this job allows no whooshes")
         if p.get("serious") and c in ("flash","strobe"): F("FAIL", s, "flash in a serious piece")
+        if s.get("play") and s.get("overlap",0) < 1: F("FAIL", s, "played transition '%s' needs the clips to overlap (overlap is 0)" % s["play"])
+        if s.get("dir") and OPP.get(s.get("motion","")) not in (None, s["dir"]): F("WARN", s, "enters from the %s while the subject moves %s: enter from the %s" % (s["dir"], s["motion"], OPP[s["motion"]]))
     for x, y in zip(joins, joins[1:]):
         if x.get("carrier") not in STILL and y["f"] - x["f"] < x.get("in",0) + y.get("out",0): F("FAIL", y, "moves overlap: %d f between cuts, %d needed" % (y["f"] - x["f"], x.get("in",0) + y.get("out",0)))
     fx = [s["carrier"] for s in joins if s.get("carrier") not in STILL]
@@ -51,6 +57,10 @@ def check(p):
         if t.get("n",1) > 2 and t["kind"] != "black": F("WARN", None, "treatment f%d lasts %d f (1 f is the unit)" % (t["f"], t["n"]))
     for a, b in zip(T, T[1:]):
         if b["f"] - a["f"] <= 2 and a["kind"] == b["kind"]: F("FAIL", None, "same treatment twice at f%d" % b["f"])
+    starts = {x["f"] for x in S}; lf = 2 if fps >= 48 else 1
+    for t in T:
+        if t["kind"] == "light" and t["f"] + t.get("n",1) not in starts: F("WARN", None, "light layer f%d-%d does not end on a shot start (it sits 1 f before the incoming clip)" % (t["f"], t["f"] + t.get("n",1) - 1))
+        elif t["kind"] == "light" and t.get("n",1) != lf: F("WARN", None, "light layer f%d lasts %d f, %d f at %d fps" % (t["f"], t.get("n",1), lf, fps))
     run = 1
     for a, b in zip(T, T[1:]):
         run = run + 1 if b["f"] - (a["f"] + a.get("n",1) - 1) <= 1 else 1
@@ -78,6 +88,10 @@ def selftest():
     assert "photosens" in m(P(s(13), treat=[{"f": f, "kind": "white"} for f in (20, 25, 30, 35)]))
     assert "serious" in m(P(s(13, "flash"), serious=True)); assert not fails(P(s(13), s(30, "reveal")))
     q = P(*[s(12 * i) for i in range(1, 10)], end=125); assert "one transition" in m(q) and "no light carrier" in m(q) and "busy shots" in m(q)
+    assert "needs the clips to overlap" in m(P(s(13, play="ripple"))); assert not fails(P(s(13, play="bell", overlap=6)))
+    assert "enter from the left" in m(P(s(13, play="slide", overlap=6, dir="right", motion="right"))); assert m(P(s(13, play="slide", overlap=6, dir="left", motion="right"))) == ""
+    assert m(P(s(13), treat=[{"f": 12, "kind": "light"}])) == ""; assert "does not end on a shot start" in m(P(s(13), treat=[{"f": 11, "kind": "light"}]))
+    assert "2 f at 60" in m(P(s(13), fps=60, treat=[{"f": 12, "kind": "light"}]))
     assert "on the beat" in m(P(s(13), s(26, "reveal"), beats=[0, 13, 26, 39])); print("selftest ok")
 def main():
     if "--selftest" in sys.argv: return selftest()
